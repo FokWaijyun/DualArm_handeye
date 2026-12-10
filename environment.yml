@@ -1,0 +1,10 @@
+name: handeye
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10.22
+  - numpy=2.2.6
+  - opencv=4.13.0
+  - pyqt=5.15.11
+  - pyyaml=6.0.3
+  - pytest=9.2.0

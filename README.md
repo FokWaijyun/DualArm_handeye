@@ -4,7 +4,14 @@ Ubuntu 22.04 amd64，ROS 2 Humble，Conda `handeye` Python 3.10。Orbbec 驱动�
 
 ## 安装
 
-Conda 环境、`SDK/xapi-3.4.9-cp310-cp310-linux_x86_64.whl` 安装、相机权限和 X5 网线直连步骤见 [配置文档](docs/配置文档.md)。
+在项目根目录用 [environment.yml](environment.yml) 创建 `handeye` 环境。清单固定了 Python 3.10.22 和 OpenCV 4.13.0。
+
+```bash
+conda env create -f environment.yml
+conda activate handeye
+```
+
+使用 pip 管理依赖时，在独立的 Python 3.10 环境中运行 `python -m pip install -r requirements.txt`。ROS 2 Humble、X5 SDK wheel、相机权限和网线直连的配置见 [配置文档](docs/配置文档.md)。
 
 ## 宿主机相机和 GUI
 
