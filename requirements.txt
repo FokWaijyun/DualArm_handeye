@@ -1,2 +1,6 @@
-# ROS/OpenCV/Qt/PyYAML are installed by Ubuntu apt for Python 3.10.
-# Install the X5 SDK wheel from SDK/ separately.
+# pip 方案使用 Python 3.10。ROS 2 Humble 和 X5 SDK wheel 按配置文档单独安装。
+numpy==2.2.6
+opencv-python==4.13.0.*
+PyQt5==5.15.11
+PyYAML==6.0.3
+pytest==9.2.0
