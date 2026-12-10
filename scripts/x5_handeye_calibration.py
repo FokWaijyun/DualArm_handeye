@@ -442,9 +442,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self._log(f"数据目录：{self.output_root}")
         self._log(f"棋盘格内角点：{args.pattern_cols} x {args.pattern_rows}")
-        self._log(f"方格边长：{args.square_size_mm:.3f} mm")
-        self._log("仅订阅宿主机已发布的 ROS 相机话题；不会管理 Orbbec 进程")
-        self._log("标定工具独占当前 X5 控制器会话")
+        self._log(f"方格边长：{args.square_size_mm:.1f} mm")
+        self._log("仅订阅宿主机已发布的 ROS 相机话题")
 
     def _build_ui(self) -> None:
         root = QtWidgets.QWidget()
@@ -457,7 +456,7 @@ class MainWindow(QtWidgets.QMainWindow):
         layout.addWidget(self.image_panel, 1)
 
         side = QtWidgets.QWidget()
-        side.setFixedWidth(350)
+        side.setFixedWidth(600)
         side_layout = QtWidgets.QVBoxLayout(side)
         side_layout.setAlignment(QtCore.Qt.AlignTop)
         layout.addWidget(side)
@@ -502,28 +501,36 @@ class MainWindow(QtWidgets.QMainWindow):
         )
         self.robot_speed_spin.setDecimals(0)
         self.handeye_mode_combo = QtWidgets.QComboBox()
-        self.handeye_mode_combo.addItem("眼在手上：相机到 TCP", "eye_in_hand")
-        self.handeye_mode_combo.addItem("眼在手外：相机到 Base", "eye_to_hand")
+        self.handeye_mode_combo.addItem(" 眼在手上：相机到 TCP", "eye_in_hand")
+        self.handeye_mode_combo.addItem(" 眼在手外：相机到 Base", "eye_to_hand")
         if self.args.handeye_mode == "eye_to_hand":
             self.handeye_mode_combo.setCurrentIndex(1)
         self.camera_combo = QtWidgets.QComboBox()
         self.camera_combo.addItem("请选择相机", None)
         self.camera_combo.currentIndexChanged.connect(self._select_camera_from_combo)
+        # 按钮显示文字可在此处手动修改。
         self.connect_robot_button = QtWidgets.QPushButton("连接所选臂")
         self.connect_robot_button.clicked.connect(self._connect_robot)
+
         self.diagnose_robot_button = QtWidgets.QPushButton("诊断 X5")
         self.diagnose_robot_button.clicked.connect(self._diagnose_robot)
-        self.inspect_robot_state_button = QtWidgets.QPushButton("检查 X5 状态（只读 10 次）")
+
+        self.inspect_robot_state_button = QtWidgets.QPushButton("检查 X5 状态") # 只读 10 次
         self.inspect_robot_state_button.clicked.connect(self._inspect_robot_state)
-        self.prepare_manual_button = QtWidgets.QPushButton("准备手动控制")
+
+        self.prepare_manual_button = QtWidgets.QPushButton("手动模式")
         self.prepare_manual_button.clicked.connect(self._prepare_manual)
-        self.servo_button = QtWidgets.QPushButton("使能伺服（现场确认后）")
+
+        self.servo_button = QtWidgets.QPushButton("使能伺服")
         self.servo_button.clicked.connect(lambda: self._set_servo_enabled(True))
+
         self.servo_off_button = QtWidgets.QPushButton("关闭伺服")
         self.servo_off_button.clicked.connect(lambda: self._set_servo_enabled(False))
+
         self.disconnect_robot_button = QtWidgets.QPushButton("断开当前臂")
         self.disconnect_robot_button.clicked.connect(self._disconnect_robot)
-        self.apply_speed_button = QtWidgets.QPushButton("应用 X5 速度")
+
+        self.apply_speed_button = QtWidgets.QPushButton("应用X5速度")
         self.apply_speed_button.clicked.connect(self._apply_robot_speed)
 
         form = QtWidgets.QFormLayout()
@@ -1803,23 +1810,23 @@ def parse_args() -> argparse.Namespace:
     default_output = REPO_ROOT / "handeye_samples"
     local_config = REPO_ROOT / "config" / "x5.local.yaml"
     parser = argparse.ArgumentParser(description="X5 机器人手眼标定图形界面")
-    parser.add_argument("--speed", type=int, default=5)
+    parser.add_argument("--speed", type=int, default=15)  # 界面 X5 速度初始值（%）
     parser.add_argument(
         "--x5-config",
         default=str(local_config) if local_config.exists() else None,
         help="可选：从 YAML 读取初始地址；未传时自动读取 config/x5.local.yaml（若存在）",
     )
     parser.add_argument("--cart-frame-type", type=int, default=1, help="X5 jogl_rel 坐标系类型：1 世界，2 工具，3 用户")
-    parser.add_argument("--joint-step-deg", type=float, default=1.0)
-    parser.add_argument("--cart-step-mm", type=float, default=2.0)
-    parser.add_argument("--rot-step-deg", type=float, default=1.0)
+    parser.add_argument("--joint-step-deg", type=float, default=5.0)  # 界面关节步长初始值（度）
+    parser.add_argument("--cart-step-mm", type=float, default=10.0)  # 界面 XYZ 步长初始值（毫米）
+    parser.add_argument("--rot-step-deg", type=float, default=5.0)  # 界面 ABC 步长初始值（度）
     parser.add_argument("--pattern-cols", type=int, default=9)
     parser.add_argument("--pattern-rows", type=int, default=6)
     parser.add_argument("--square-size-mm", type=float, default=24.0)
     parser.add_argument(
         "--handeye-mode",
         choices=("eye_in_hand", "eye_to_hand"),
-        default="eye_in_hand",
+        default="eye_to_hand",
         help="眼在手上输出 camera_to_tcp；眼在手外输出 camera_to_base",
     )
     parser.add_argument("--output-dir")
